@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signedIn(){return request.auth != null;}
+  match /municipalities/{municipalityId} {
+   allow read: if true;
+   allow write: if signedIn();
+   match /news/{newsId} {
+    allow read: if true;
+    allow create, update, delete: if signedIn();
+   }
+  }
+ }
+}
+// ATENÇÃO: regras iniciais de protótipo. Antes de produção, restrinja escrita por UID/perfil e município.
