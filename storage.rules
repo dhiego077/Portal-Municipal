@@ -1,0 +1,10 @@
+rules_version = '2';
+service firebase.storage {
+ match /b/{bucket}/o {
+  match /municipalities/{municipalityId}/{allPaths=**} {
+   allow read: if true;
+   allow write: if request.auth != null;
+  }
+ }
+}
+// ATENÇÃO: protótipo. Restringir tamanho, tipo de arquivo e perfis antes de produção.
