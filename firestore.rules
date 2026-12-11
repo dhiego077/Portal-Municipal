@@ -1,15 +1,24 @@
 rules_version = '2';
 service cloud.firestore {
- match /databases/{database}/documents {
-  function signedIn(){return request.auth != null;}
-  match /municipalities/{municipalityId} {
-   allow read: if true;
-   allow write: if signedIn();
-   match /news/{newsId} {
-    allow read: if true;
-    allow create, update, delete: if signedIn();
-   }
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Dados públicos do portal e configurações institucionais.
+    match /municipalities/{municipalityId} {
+      allow read: if true;
+      allow create, update: if signedIn();
+      allow delete: if false;
+
+      // Notícias exibidas no portal público.
+      match /news/{newsId} {
+        allow read: if true;
+        allow create, update, delete: if signedIn();
+      }
+    }
   }
- }
 }
-// ATENÇÃO: regras iniciais de protótipo. Antes de produção, restrinja escrita por UID/perfil e município.
+
+// Regras provisórias para teste. Antes de atender prefeituras reais,
+// restrinja as gravações a administradores autorizados por município/UID.
